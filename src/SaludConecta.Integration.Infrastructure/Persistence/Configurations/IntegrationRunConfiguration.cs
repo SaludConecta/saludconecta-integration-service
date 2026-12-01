@@ -11,6 +11,7 @@ internal sealed class IntegrationRunConfiguration : IEntityTypeConfiguration<Int
     public void Configure(EntityTypeBuilder<IntegrationRun> builder)
     {
         builder.HasKey(run => run.Id);
+        builder.Property(run => run.Id).ValueGeneratedNever();
         builder.Property(run => run.NetworkId).HasMaxLength(64).IsRequired();
         builder.Property(run => run.Trigger).HasConversion<string>().HasMaxLength(32);
         builder.Property(run => run.Status).HasConversion<string>().HasMaxLength(16);
@@ -38,6 +39,7 @@ internal sealed class SourceResultConfiguration : IEntityTypeConfiguration<Sourc
     public void Configure(EntityTypeBuilder<SourceResult> builder)
     {
         builder.HasKey(result => result.Id);
+        builder.Property(result => result.Id).ValueGeneratedNever();
         builder.Property<string>(IntegrationDbContext.NetworkIdProperty).HasMaxLength(64).IsRequired();
         builder.Property(result => result.SourceId).HasMaxLength(64).IsRequired();
         builder.Property(result => result.SourceName).HasMaxLength(200).IsRequired();

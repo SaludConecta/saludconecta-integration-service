@@ -12,7 +12,7 @@ using SaludConecta.Integration.Infrastructure.Persistence;
 namespace SaludConecta.Integration.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(IntegrationDbContext))]
-    [Migration("20261201200801_InitialCreate")]
+    [Migration("20261201202022_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -28,7 +28,6 @@ namespace SaludConecta.Integration.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SaludConecta.Integration.Domain.Documents.DocumentContent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -125,7 +124,6 @@ namespace SaludConecta.Integration.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SaludConecta.Integration.Domain.Resources.IntegratedResource", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -182,7 +180,6 @@ namespace SaludConecta.Integration.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SaludConecta.Integration.Domain.Runs.IntegrationRun", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -254,7 +251,6 @@ namespace SaludConecta.Integration.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SaludConecta.Integration.Domain.Runs.SourceResult", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -376,7 +372,6 @@ namespace SaludConecta.Integration.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SaludConecta.Integration.Infrastructure.Persistence.InboxMessage", b =>
                 {
                     b.Property<Guid>("EventId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("event_id");
 
@@ -405,7 +400,6 @@ namespace SaludConecta.Integration.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SaludConecta.Integration.Infrastructure.Persistence.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 

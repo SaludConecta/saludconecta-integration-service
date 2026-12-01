@@ -3,7 +3,11 @@ using System.Text.Json;
 
 namespace SaludConecta.Integration.Interfaces.Resources;
 
-public sealed record CreateIntegrationRunResource([property: Required] Guid? PatientId);
+public sealed class CreateIntegrationRunResource
+{
+    [Required]
+    public Guid? PatientId { get; init; }
+}
 
 public sealed record IntegrationRunResource(
     Guid RunId,

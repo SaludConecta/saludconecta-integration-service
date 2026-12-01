@@ -9,6 +9,7 @@ internal sealed class IntegratedResourceConfiguration : IEntityTypeConfiguration
     public void Configure(EntityTypeBuilder<IntegratedResource> builder)
     {
         builder.HasKey(resource => resource.Id);
+        builder.Property(resource => resource.Id).ValueGeneratedNever();
         builder.Property(resource => resource.NetworkId).HasMaxLength(64).IsRequired();
         builder.Property(resource => resource.ResourceType).HasConversion<string>().HasMaxLength(32);
         builder.Property(resource => resource.Status).HasConversion<string>().HasMaxLength(16);

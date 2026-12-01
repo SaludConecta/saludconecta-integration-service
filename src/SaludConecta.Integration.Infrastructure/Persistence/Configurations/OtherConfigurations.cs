@@ -23,6 +23,7 @@ internal sealed class DocumentContentConfiguration : IEntityTypeConfiguration<Do
     public void Configure(EntityTypeBuilder<DocumentContent> builder)
     {
         builder.HasKey(document => document.Id);
+        builder.Property(document => document.Id).ValueGeneratedNever();
         builder.Property(document => document.NetworkId).HasMaxLength(64).IsRequired();
         builder.Property(document => document.SourceId).HasMaxLength(64).IsRequired();
         builder.Property(document => document.FhirId).HasMaxLength(128).IsRequired();
@@ -54,6 +55,7 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
     public void Configure(EntityTypeBuilder<OutboxMessage> builder)
     {
         builder.HasKey(message => message.Id);
+        builder.Property(message => message.Id).ValueGeneratedNever();
         builder.Property(message => message.NetworkId).HasMaxLength(64).IsRequired();
         builder.Property(message => message.EventType).HasMaxLength(100).IsRequired();
         builder.Property(message => message.RoutingKey).HasMaxLength(100).IsRequired();
@@ -69,6 +71,7 @@ internal sealed class InboxMessageConfiguration : IEntityTypeConfiguration<Inbox
     public void Configure(EntityTypeBuilder<InboxMessage> builder)
     {
         builder.HasKey(message => message.EventId);
+        builder.Property(message => message.EventId).ValueGeneratedNever();
         builder.Property(message => message.NetworkId).HasMaxLength(64).IsRequired();
         builder.Property(message => message.EventType).HasMaxLength(100).IsRequired();
     }
