@@ -86,6 +86,7 @@ Solo lectura de estos recursos: `Patient`, `AllergyIntolerance`, `Condition`, `M
 
 ## Tablas
 `integration_runs`, `source_results`, `integrated_resources` (con `content_hash`), `clinical_sources`, `document_contents`, `outbox_messages`, `inbox_messages`.
+`sync_subscriptions`: pacientes con consentimiento o acceso de emergencia vigente (`patient_id`, `valid_until`), construida solo con `ConsentGrantedEvent` y `EmergencyAccessGrantedEvent`, para la sincronización programada. Solo decide qué se precarga; el acceso lo sigue decidiendo C&T.
 Multi-tenant por red: todas las tablas llevan `network_id` (el MVP usa una sola red).
 
 ## Documentos de referencia (en `../saludconecta-contracts/`)

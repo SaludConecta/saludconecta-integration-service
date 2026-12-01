@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SaludConecta.Integration.Application/SaludConecta.Integration.Application.csproj" />
+    <Project Path="src/SaludConecta.Integration.Domain/SaludConecta.Integration.Domain.csproj" />
+    <Project Path="src/SaludConecta.Integration.Infrastructure/SaludConecta.Integration.Infrastructure.csproj" />
+    <Project Path="src/SaludConecta.Integration.Interfaces/SaludConecta.Integration.Interfaces.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SaludConecta.Integration.IntegrationTests/SaludConecta.Integration.IntegrationTests.csproj" />
+    <Project Path="tests/SaludConecta.Integration.UnitTests/SaludConecta.Integration.UnitTests.csproj" />
+  </Folder>
+</Solution>
