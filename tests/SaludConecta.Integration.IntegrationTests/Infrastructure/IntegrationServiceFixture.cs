@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
@@ -12,7 +14,7 @@ using Testcontainers.RabbitMq;
 namespace SaludConecta.Integration.IntegrationTests.Infrastructure;
 
 /// <summary>
-/// Real PostgreSQL 16 and RabbitMQ (Testcontainers), the service in memory, fake FHIR sources from the seed bundles
+/// Real PostgreSQL 16, RabbitMQ and MinIO (Testcontainers), the service in memory, fake FHIR sources from the seed bundles
 /// and fake IAM / C&amp;T. Shared by every integration test (they run sequentially).
 /// </summary>
 public sealed class IntegrationServiceFixture : IAsyncLifetime
@@ -28,7 +30,17 @@ public sealed class IntegrationServiceFixture : IAsyncLifetime
         .WithPassword("saludconecta_test")
         .Build();
 
-    private readonly string _documentStore = Path.Combine(Path.GetTempPath(), "saludconecta-it-" + Guid.NewGuid().ToString("N"));
+    // MinIO no longer publishes images on Docker Hub; Chainguard's build is the same server. It needs root to write /data.
+    private const string MinioUser = "saludconecta";
+    private const string MinioPassword = "saludconecta_test";
+    private readonly IContainer _minio = new ContainerBuilder("cgr.dev/chainguard/minio:latest")
+        .WithCreateParameterModifier(parameters => parameters.User = "0")
+        .WithEnvironment("MINIO_ROOT_USER", MinioUser)
+        .WithEnvironment("MINIO_ROOT_PASSWORD", MinioPassword)
+        .WithCommand("server", "/data")
+        .WithPortBinding(9000, true)
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request.ForPort(9000).ForPath("/minio/health/live")))
+        .Build();
 
     public FakeExternalServices External { get; } = new();
     public TestTokens Tokens { get; } = new();
@@ -38,7 +50,7 @@ public sealed class IntegrationServiceFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await Task.WhenAll(_postgres.StartAsync(), _rabbitMq.StartAsync());
+        await Task.WhenAll(_postgres.StartAsync(), _rabbitMq.StartAsync(), _minio.StartAsync());
         await Events.StartAsync(_rabbitMq.GetConnectionString());
         External.Reset();
 
@@ -67,8 +79,11 @@ public sealed class IntegrationServiceFixture : IAsyncLifetime
             ["Fhir:Sources:1:Name"] = "Hospital Regional",
             ["Fhir:Sources:1:BaseUrl"] = "http://fuente-b.test/fhir",
             ["Fhir:Sources:1:EstablishmentId"] = "11111111-0000-0000-0000-000000000002",
-            ["Storage:Provider"] = "FileSystem",
-            ["Storage:RootPath"] = _documentStore,
+            ["Storage:Provider"] = "Minio",
+            ["Storage:Endpoint"] = $"http://{_minio.Hostname}:{_minio.GetMappedPublicPort(9000)}",
+            ["Storage:AccessKey"] = MinioUser,
+            ["Storage:SecretKey"] = MinioPassword,
+            ["Storage:Bucket"] = "clinical-documents",
             ["Sync:Enabled"] = "false"
         };
 
@@ -169,11 +184,7 @@ public sealed class IntegrationServiceFixture : IAsyncLifetime
     {
         await Factory.DisposeAsync();
         await Events.DisposeAsync();
-        await Task.WhenAll(_postgres.DisposeAsync().AsTask(), _rabbitMq.DisposeAsync().AsTask());
-        if (Directory.Exists(_documentStore))
-        {
-            Directory.Delete(_documentStore, recursive: true);
-        }
+        await Task.WhenAll(_postgres.DisposeAsync().AsTask(), _rabbitMq.DisposeAsync().AsTask(), _minio.DisposeAsync().AsTask());
     }
 }
 

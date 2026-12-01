@@ -79,6 +79,7 @@ public sealed class InternalResourcesAndDocumentsTests(IntegrationServiceFixture
         await RunAndWaitAsync(Rosa);
         var documentId = await Fixture.ScalarAsync<Guid>("SELECT document_id FROM document_contents WHERE document_key = 'EPI-2026-0001'");
         Assert.Equal("Stored", await Fixture.ScalarAsync<string>("SELECT status FROM document_contents WHERE document_id = @id", ("id", documentId)));
+        Assert.StartsWith("s3://clinical-documents/", await Fixture.ScalarAsync<string>("SELECT storage_location FROM document_contents WHERE document_id = @id", ("id", documentId)));
         External.SourceB.IsDown = true;
         using var client = Service();
 

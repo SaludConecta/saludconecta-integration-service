@@ -19,9 +19,15 @@ Las migraciones se aplican al iniciar (`Database__MigrateOnStartup`, activado po
 
 Almacenamiento de documentos: `Storage__Provider=Minio` (por defecto) o `FileSystem` con `Storage__RootPath`.
 
+> La imagen `minio/minio` ya no se puede descargar de Docker Hub. Mientras `local-env` no se actualice, puedes levantar MinIO con la imagen de Chainguard (necesita `--user 0` para escribir en `/data`):
+> ```bash
+> docker run -d --name minio --user 0 -p 9000:9000 -p 9001:9001 -e MINIO_ROOT_USER=saludconecta -e MINIO_ROOT_PASSWORD=saludconecta_local cgr.dev/chainguard/minio:latest server /data --console-address ":9001"
+> ```
+> O usar `Storage__Provider=FileSystem`.
+
 ## Pruebas
 ```bash
-dotnet test     # unitarias + integración (Testcontainers: PostgreSQL 16 y RabbitMQ reales)
+dotnet test     # unitarias + integración (Testcontainers: PostgreSQL 16, RabbitMQ y MinIO reales)
 ```
 Las pruebas de integración usan fuentes FHIR simuladas en memoria con los bundles de `seed/fhir/`, y fakes de IAM y C&T. Cada escenario de `features/clinical-integration.feature` tiene al menos una prueba.
 
