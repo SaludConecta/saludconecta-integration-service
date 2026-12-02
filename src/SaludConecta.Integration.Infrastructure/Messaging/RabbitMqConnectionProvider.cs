@@ -32,16 +32,7 @@ public sealed class RabbitMqConnectionProvider(IOptions<RabbitMqOptions> options
                 await _connection.DisposeAsync();
             }
 
-            var factory = new ConnectionFactory
-            {
-                HostName = Options.Host,
-                Port = Options.Port,
-                UserName = Options.Username,
-                Password = Options.Password,
-                ClientProvidedName = Options.ServiceName,
-                AutomaticRecoveryEnabled = true
-            };
-            _connection = await factory.CreateConnectionAsync(cancellationToken);
+            _connection = await CreateConnectionFactory(Options).CreateConnectionAsync(cancellationToken);
             return _connection;
         }
         finally
@@ -49,6 +40,18 @@ public sealed class RabbitMqConnectionProvider(IOptions<RabbitMqOptions> options
             _lock.Release();
         }
     }
+
+    public static ConnectionFactory CreateConnectionFactory(RabbitMqOptions settings) => new()
+    {
+        HostName = settings.Host,
+        Port = settings.Port,
+        UserName = settings.Username,
+        Password = settings.Password,
+        VirtualHost = settings.VirtualHost,
+        Ssl = new SslOption { Enabled = settings.UseTls, ServerName = settings.Host },
+        ClientProvidedName = settings.ServiceName,
+        AutomaticRecoveryEnabled = true
+    };
 
     public async Task DeclareExchangeAsync(IChannel channel, CancellationToken cancellationToken) =>
         await channel.ExchangeDeclareAsync(Options.Exchange, ExchangeType.Topic, durable: true, autoDelete: false, cancellationToken: cancellationToken);
