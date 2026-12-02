@@ -25,6 +25,8 @@ Almacenamiento de documentos: `Storage__Provider=Minio` (por defecto) o `FileSys
 > ```
 > O usar `Storage__Provider=FileSystem`.
 
+Broker administrado (por ejemplo, CloudAMQP): además de `RabbitMq__Host/Username/Password`, configura `RabbitMq__VirtualHost` (en CloudAMQP es igual al usuario), `RabbitMq__UseTls=true` y `RabbitMq__Port=5671`. En local se usan los valores por defecto (`/`, sin TLS, puerto 5672).
+
 ## Pruebas
 ```bash
 dotnet test     # unitarias + integración (Testcontainers: PostgreSQL 16, RabbitMQ y MinIO reales)

@@ -61,6 +61,10 @@ public sealed class RabbitMqOptions
     public int Port { get; set; } = 5672;
     public string Username { get; set; } = "guest";
     public string Password { get; set; } = "guest";
+    /// <summary>Broker virtual host. Hosted brokers such as CloudAMQP use one per account.</summary>
+    public string VirtualHost { get; set; } = "/";
+    /// <summary>Connect with TLS (AMQPS, usually port 5671), as hosted brokers require.</summary>
+    public bool UseTls { get; set; }
     public string Exchange { get; set; } = "saludconecta.events";
     public string ServiceName { get; set; } = "integration-service";
     public TimeSpan OutboxPollingInterval { get; set; } = TimeSpan.FromSeconds(2);
