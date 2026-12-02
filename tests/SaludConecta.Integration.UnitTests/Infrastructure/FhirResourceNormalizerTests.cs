@@ -109,6 +109,36 @@ public sealed class FhirResourceNormalizerTests
     }
 
     [Theory]
+    [InlineData("d-rosa-ref-1", false)]
+    [InlineData("d-rosa-contra-1", true)]
+    [InlineData("d-rosa-epi-1", true)]
+    public void Should_MarkContentAvailable_When_AttachmentHasInlineData(string id, bool sourceB)
+    {
+        var (content, _) = Normalize(sourceB ? SourceB : SourceA, id, sourceB);
+
+        Assert.Null(content["attachmentUrl"]);
+        Assert.True((bool?)content["contentAvailable"]);
+    }
+
+    [Theory]
+    [InlineData("https://fuente-a.test/Binary/doc-1", true)]
+    [InlineData(null, false)]
+    public void Should_MarkContentAvailable_When_AttachmentHasUrl(string? url, bool expected)
+    {
+        var document = new DocumentReference
+        {
+            Id = "d-url-1",
+            Subject = new ResourceReference("Patient/rosa"),
+            Content = [new DocumentReference.ContentComponent { Attachment = new Attachment { ContentType = "application/pdf", Url = url } }]
+        };
+
+        var normalized = FhirResourceNormalizer.Normalize(document, SeedData.SourceA, ResolveName)!;
+        var content = JsonNode.Parse(normalized.ContentJson)!.AsObject();
+
+        Assert.Equal(expected, (bool?)content["contentAvailable"]);
+    }
+
+    [Theory]
     [InlineData("d-rosa-ref-1", false, "REFERRAL")]
     [InlineData("d-rosa-epi-1", true, "DISCHARGE_SUMMARY")]
     public void Should_MapDocumentType_When_TypeIsLoinc(string id, bool sourceB, string expected)
