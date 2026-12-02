@@ -198,6 +198,8 @@ public static class FhirResourceNormalizer
             ["date"] = document.DateElement?.Value?.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture),
             ["contentType"] = attachment?.ContentType,
             ["attachmentUrl"] = attachment?.Url,
+            // Content can be read when the source embeds it (data) or points to it (url).
+            ["contentAvailable"] = attachment?.Data is { Length: > 0 } || !string.IsNullOrWhiteSpace(attachment?.Url),
             ["relatesToFhirId"] = relatesTo,
             ["originEstablishmentId"] = EstablishmentOf(document.Custodian, source),
             ["destinationEstablishmentId"] = document.Context?.Related.FirstOrDefault()?.Identifier?.Value,
